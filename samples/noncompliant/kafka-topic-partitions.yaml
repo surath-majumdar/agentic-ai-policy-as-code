@@ -1,0 +1,12 @@
+# Placeholder ticket, so ten partitions are not approved.
+apiVersion: platform.confluent.io/v1beta1
+kind: KafkaTopic
+metadata:
+  name: rogue
+  namespace: confluent
+  annotations:
+    governance.confluent.io/approved-ticket: CHG-00000
+spec:
+  replicas: 3
+  partitionCount: 10
+  kafkaClusterRef: {name: kafka-golden}

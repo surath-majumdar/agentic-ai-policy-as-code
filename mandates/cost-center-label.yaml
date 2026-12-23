@@ -1,0 +1,28 @@
+id: cost-center-label
+prefix: CCL
+title: Cost center label for showback and chargeback
+owner: FinOps
+statement: |
+  Every Deployment must carry the label cost-center in metadata.labels, so that its cost
+  can be charged to a team. The value is CC- followed by exactly four digits, for example
+  CC-1042. There are no exceptions.
+compliant_example:
+  apiVersion: apps/v1
+  kind: Deployment
+  metadata:
+    name: payments-api
+    namespace: payments
+    labels: {app: payments-api, cost-center: CC-1042}
+acceptance:
+  - name: label missing
+    expect: block
+    remove: [[metadata, labels, cost-center]]
+  - name: no labels at all
+    expect: block
+    remove: [[metadata, labels]]
+  - name: free text value
+    expect: block
+    set: [{path: [metadata, labels, cost-center], value: payments}]
+  - name: another cost center
+    expect: allow
+    set: [{path: [metadata, labels, cost-center], value: CC-2001}]

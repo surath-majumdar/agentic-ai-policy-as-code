@@ -1,0 +1,42 @@
+id: kafka-topic-partitions
+prefix: KTP
+title: Standard partition count for Kafka topics
+owner: Kafka platform team
+statement: |
+  Every KafkaTopic must have exactly 6 partitions (spec.partitionCount).
+  A topic may use another number only with an approved change request, recorded in the
+  annotation governance.confluent.io/approved-ticket as CHG- followed by exactly five digits.
+  CHG-00000 is the template placeholder and never counts as an approval.
+  A topic without a partition count is not allowed, because the cluster default would apply.
+compliant_example:
+  apiVersion: platform.confluent.io/v1beta1
+  kind: KafkaTopic
+  metadata: {name: orders, namespace: confluent}
+  spec:
+    replicas: 3
+    partitionCount: 6
+    kafkaClusterRef: {name: kafka-golden}
+optional_fields:
+  - [metadata, annotations]
+  - [metadata, annotations, governance.confluent.io/approved-ticket]
+# Written by the mandate owner. The agents cannot change these.
+acceptance:
+  - name: ten partitions without a ticket
+    expect: block
+    set: [{path: [spec, partitionCount], value: 10}]
+  - name: ten partitions with an approved ticket
+    expect: allow
+    set:
+      - {path: [spec, partitionCount], value: 10}
+      - {path: [metadata, annotations, governance.confluent.io/approved-ticket], value: CHG-00015}
+  - name: placeholder ticket is no approval
+    expect: block
+    set:
+      - {path: [spec, partitionCount], value: 10}
+      - {path: [metadata, annotations, governance.confluent.io/approved-ticket], value: CHG-00000}
+  - name: a ticket does not replace the partition count
+    expect: block
+    set: [{path: [metadata, annotations, governance.confluent.io/approved-ticket], value: CHG-00015}]
+    remove: [[spec, partitionCount]]
+  - name: standard topic
+    expect: allow

@@ -1,0 +1,746 @@
+{
+ "spec": {
+  "summary": "Kafka topics must have exactly 6 partitions unless approved by a change request. A topic without a partition count is not allowed.",
+  "rules": [
+   {
+    "title": "Partition count is not exactly 6",
+    "violation_when": "spec.partitionCount is not equal to 6",
+    "fields": [
+     [
+      "spec",
+      "partitionCount"
+     ]
+    ],
+    "required_fields": [],
+    "exceptions": "the annotation governance.confluent.io/approved-ticket matches the regular expression ^CHG-[0-9]{5}$ and the annotation value is not CHG-00000",
+    "id": "KTP-1"
+   },
+   {
+    "title": "Partition count is missing",
+    "violation_when": "spec.partitionCount is missing",
+    "fields": [
+     [
+      "spec",
+      "partitionCount"
+     ]
+    ],
+    "required_fields": [
+     [
+      "spec",
+      "partitionCount"
+     ]
+    ],
+    "exceptions": "",
+    "id": "KTP-2"
+   }
+  ],
+  "assumptions": [
+   "The annotation governance.confluent.io/approved-ticket, if present, is a string.",
+   "The value of spec.partitionCount, if present, is a number."
+  ]
+ },
+ "suite": {
+  "acceptance": [
+   {
+    "name": "ten partitions without a ticket",
+    "expect": "block",
+    "set": [
+     {
+      "path": [
+       "spec",
+       "partitionCount"
+      ],
+      "value": 10
+     }
+    ],
+    "remove": [],
+    "why": ""
+   },
+   {
+    "name": "ten partitions with an approved ticket",
+    "expect": "allow",
+    "set": [
+     {
+      "path": [
+       "spec",
+       "partitionCount"
+      ],
+      "value": 10
+     },
+     {
+      "path": [
+       "metadata",
+       "annotations",
+       "governance.confluent.io/approved-ticket"
+      ],
+      "value": "CHG-00015"
+     }
+    ],
+    "remove": [],
+    "why": ""
+   },
+   {
+    "name": "placeholder ticket is no approval",
+    "expect": "block",
+    "set": [
+     {
+      "path": [
+       "spec",
+       "partitionCount"
+      ],
+      "value": 10
+     },
+     {
+      "path": [
+       "metadata",
+       "annotations",
+       "governance.confluent.io/approved-ticket"
+      ],
+      "value": "CHG-00000"
+     }
+    ],
+    "remove": [],
+    "why": ""
+   },
+   {
+    "name": "a ticket does not replace the partition count",
+    "expect": "block",
+    "set": [
+     {
+      "path": [
+       "metadata",
+       "annotations",
+       "governance.confluent.io/approved-ticket"
+      ],
+      "value": "CHG-00015"
+     }
+    ],
+    "remove": [
+     [
+      "spec",
+      "partitionCount"
+     ]
+    ],
+    "why": ""
+   },
+   {
+    "name": "standard topic",
+    "expect": "allow",
+    "set": [],
+    "remove": [],
+    "why": ""
+   }
+  ],
+  "automatic": [
+   {
+    "name": "missing spec partitionCount",
+    "expect": "block",
+    "set": [],
+    "remove": [
+     [
+      "spec",
+      "partitionCount"
+     ]
+    ],
+    "why": "",
+    "rule": ""
+   },
+   {
+    "name": "missing spec partitionCount in ten partitions with an approved ticket",
+    "expect": "block",
+    "set": [
+     {
+      "path": [
+       "metadata",
+       "annotations",
+       "governance.confluent.io/approved-ticket"
+      ],
+      "value": "CHG-00015"
+     }
+    ],
+    "remove": [
+     [
+      "spec",
+      "partitionCount"
+     ]
+    ],
+    "why": "",
+    "rule": ""
+   },
+   {
+    "name": "text instead of a number in spec partitionCount",
+    "expect": "block",
+    "set": [
+     {
+      "path": [
+       "spec",
+       "partitionCount"
+      ],
+      "value": "abc"
+     }
+    ],
+    "remove": [],
+    "why": "",
+    "rule": ""
+   },
+   {
+    "name": "nothing instead of a number in spec partitionCount",
+    "expect": "block",
+    "set": [
+     {
+      "path": [
+       "spec",
+       "partitionCount"
+      ],
+      "value": ""
+     }
+    ],
+    "remove": [],
+    "why": "",
+    "rule": ""
+   },
+   {
+    "name": "other kinds are ignored in ten partitions without a ticket",
+    "expect": "allow",
+    "set": [
+     {
+      "path": [
+       "spec",
+       "partitionCount"
+      ],
+      "value": 10
+     },
+     {
+      "path": [
+       "kind"
+      ],
+      "value": "SomethingElse"
+     }
+    ],
+    "remove": [],
+    "why": "",
+    "rule": ""
+   },
+   {
+    "name": "other kinds are ignored in placeholder ticket is no approval",
+    "expect": "allow",
+    "set": [
+     {
+      "path": [
+       "spec",
+       "partitionCount"
+      ],
+      "value": 10
+     },
+     {
+      "path": [
+       "metadata",
+       "annotations",
+       "governance.confluent.io/approved-ticket"
+      ],
+      "value": "CHG-00000"
+     },
+     {
+      "path": [
+       "kind"
+      ],
+      "value": "SomethingElse"
+     }
+    ],
+    "remove": [],
+    "why": "",
+    "rule": ""
+   },
+   {
+    "name": "other kinds are ignored in a ticket does not replace the partition count",
+    "expect": "allow",
+    "set": [
+     {
+      "path": [
+       "metadata",
+       "annotations",
+       "governance.confluent.io/approved-ticket"
+      ],
+      "value": "CHG-00015"
+     },
+     {
+      "path": [
+       "kind"
+      ],
+      "value": "SomethingElse"
+     }
+    ],
+    "remove": [
+     [
+      "spec",
+      "partitionCount"
+     ]
+    ],
+    "why": "",
+    "rule": ""
+   },
+   {
+    "name": "other kinds are ignored in missing spec partitionCount",
+    "expect": "allow",
+    "set": [
+     {
+      "path": [
+       "kind"
+      ],
+      "value": "SomethingElse"
+     }
+    ],
+    "remove": [
+     [
+      "spec",
+      "partitionCount"
+     ]
+    ],
+    "why": "",
+    "rule": ""
+   },
+   {
+    "name": "other kinds are ignored in missing spec partitionCount in ten partitions with an approved ticket",
+    "expect": "allow",
+    "set": [
+     {
+      "path": [
+       "metadata",
+       "annotations",
+       "governance.confluent.io/approved-ticket"
+      ],
+      "value": "CHG-00015"
+     },
+     {
+      "path": [
+       "kind"
+      ],
+      "value": "SomethingElse"
+     }
+    ],
+    "remove": [
+     [
+      "spec",
+      "partitionCount"
+     ]
+    ],
+    "why": "",
+    "rule": ""
+   },
+   {
+    "name": "other kinds are ignored in text instead of a number in spec partitionCount",
+    "expect": "allow",
+    "set": [
+     {
+      "path": [
+       "spec",
+       "partitionCount"
+      ],
+      "value": "abc"
+     },
+     {
+      "path": [
+       "kind"
+      ],
+      "value": "SomethingElse"
+     }
+    ],
+    "remove": [],
+    "why": "",
+    "rule": ""
+   },
+   {
+    "name": "other kinds are ignored in nothing instead of a number in spec partitionCount",
+    "expect": "allow",
+    "set": [
+     {
+      "path": [
+       "spec",
+       "partitionCount"
+      ],
+      "value": ""
+     },
+     {
+      "path": [
+       "kind"
+      ],
+      "value": "SomethingElse"
+     }
+    ],
+    "remove": [],
+    "why": "",
+    "rule": ""
+   }
+  ],
+  "qa": [
+   {
+    "name": "Compliant resource",
+    "expect": "allow",
+    "set": [],
+    "remove": [],
+    "why": "The topic has exactly 6 partitions, which complies with the rule.",
+    "rule": ""
+   },
+   {
+    "name": "Partition count is 5 (below limit)",
+    "expect": "block",
+    "set": [
+     {
+      "path": [
+       "spec",
+       "partitionCount"
+      ],
+      "value": 5
+     }
+    ],
+    "remove": [],
+    "why": "Rule KTP-1 is violated because partition count is not exactly 6, and the exception does not apply since no approved ticket annotation exists.",
+    "rule": "KTP-1"
+   },
+   {
+    "name": "Partition count is 7 (above limit)",
+    "expect": "block",
+    "set": [
+     {
+      "path": [
+       "spec",
+       "partitionCount"
+      ],
+      "value": 7
+     }
+    ],
+    "remove": [],
+    "why": "Rule KTP-1 is violated because partition count is not exactly 6, and the exception does not apply since no approved ticket annotation exists.",
+    "rule": "KTP-1"
+   },
+   {
+    "name": "Partition count is 6 (at limit)",
+    "expect": "allow",
+    "set": [
+     {
+      "path": [
+       "spec",
+       "partitionCount"
+      ],
+      "value": 6
+     }
+    ],
+    "remove": [],
+    "why": "The topic has exactly 6 partitions, which complies with the rule.",
+    "rule": ""
+   },
+   {
+    "name": "Partition count is 0 (below limit)",
+    "expect": "block",
+    "set": [
+     {
+      "path": [
+       "spec",
+       "partitionCount"
+      ],
+      "value": 0
+     }
+    ],
+    "remove": [],
+    "why": "Rule KTP-1 is violated because partition count is not exactly 6, and the exception does not apply since no approved ticket annotation exists.",
+    "rule": "KTP-1"
+   },
+   {
+    "name": "Partition count is 12 (above limit)",
+    "expect": "block",
+    "set": [
+     {
+      "path": [
+       "spec",
+       "partitionCount"
+      ],
+      "value": 12
+     }
+    ],
+    "remove": [],
+    "why": "Rule KTP-1 is violated because partition count is not exactly 6, and the exception does not apply since no approved ticket annotation exists.",
+    "rule": "KTP-1"
+   },
+   {
+    "name": "Partition count is 5 with valid approval",
+    "expect": "allow",
+    "set": [
+     {
+      "path": [
+       "metadata",
+       "annotations",
+       "governance.confluent.io/approved-ticket"
+      ],
+      "value": "CHG-12345"
+     }
+    ],
+    "remove": [],
+    "why": "Rule KTP-1 is violated because partition count is not exactly 6, but the exception applies as the annotation value matches the regex and is not CHG-00000.",
+    "rule": ""
+   },
+   {
+    "name": "Partition count is 6 (valid case)",
+    "expect": "allow",
+    "set": [
+     {
+      "path": [
+       "spec",
+       "partitionCount"
+      ],
+      "value": 6
+     }
+    ],
+    "remove": [],
+    "why": "The topic has exactly 6 partitions, which complies with the rule.",
+    "rule": ""
+   },
+   {
+    "name": "Missing partition count",
+    "expect": "block",
+    "set": [],
+    "remove": [
+     [
+      "spec",
+      "partitionCount"
+     ]
+    ],
+    "why": "Rule KTP-2 is violated because partition count is missing, and there is no exception.",
+    "rule": "KTP-2"
+   },
+   {
+    "name": "test_bug_partition_count_7_without_ticket",
+    "expect": "block",
+    "set": [
+     {
+      "path": [
+       "spec",
+       "partitionCount"
+      ],
+      "value": 7
+     }
+    ],
+    "remove": [],
+    "why": "Rule KTP-1 applies because partition count is not exactly 6, and no valid ticket is present.",
+    "rule": "KTP-1"
+   },
+   {
+    "name": "test_bug_invalid_ticket_validation_allows_non_6_partition_count",
+    "expect": "allow",
+    "set": [
+     {
+      "path": [
+       "spec",
+       "partitionCount"
+      ],
+      "value": 5
+     },
+     {
+      "path": [
+       "metadata",
+       "annotations",
+       "governance.confluent.io/approved-ticket"
+      ],
+      "value": "CHG-12345"
+     }
+    ],
+    "remove": [],
+    "why": "Rule KTP-1 applies because partition count is not exactly 6, but the ticket is valid and should allow it.",
+    "rule": ""
+   },
+   {
+    "name": "test_bug_partition_count_zero_is_not_allowed",
+    "expect": "block",
+    "set": [
+     {
+      "path": [
+       "spec",
+       "partitionCount"
+      ],
+      "value": 0
+     }
+    ],
+    "remove": [],
+    "why": "Rule KTP-2 applies because partition count is missing or zero, and no valid ticket is present.",
+    "rule": "KTP-1"
+   },
+   {
+    "name": "test_bug_partition_count_7_with_invalid_ticket",
+    "expect": "block",
+    "set": [
+     {
+      "path": [
+       "spec",
+       "partitionCount"
+      ],
+      "value": 7
+     }
+    ],
+    "remove": [],
+    "why": "The partition count is 7, which is not equal to 6, and there is no valid ticket. This should be blocked by rule KTP-1.",
+    "rule": "KTP-1"
+   },
+   {
+    "name": "test_bug_valid_partition_count_with_valid_ticket",
+    "expect": "allow",
+    "set": [
+     {
+      "path": [
+       "spec",
+       "partitionCount"
+      ],
+      "value": 6
+     },
+     {
+      "path": [
+       "metadata",
+       "annotations",
+       "governance.confluent.io/approved-ticket"
+      ],
+      "value": "CHG-12345"
+     }
+    ],
+    "remove": [],
+    "why": "The partition count is exactly 6, and there is a valid ticket. This should be allowed.",
+    "rule": ""
+   },
+   {
+    "name": "test_bug_partition_count_5_with_placeholder_ticket",
+    "expect": "block",
+    "set": [
+     {
+      "path": [
+       "spec",
+       "partitionCount"
+      ],
+      "value": 5
+     },
+     {
+      "path": [
+       "metadata",
+       "annotations",
+       "governance.confluent.io/approved-ticket"
+      ],
+      "value": "CHG-00000"
+     }
+    ],
+    "remove": [],
+    "why": "The partition count is 5, which is not equal to 6, and the ticket is CHG-00000 (placeholder), so it's not a valid approval. This should be blocked by rule KTP-1.",
+    "rule": "KTP-1"
+   },
+   {
+    "name": "test_bug_partition_count_zero_without_ticket",
+    "expect": "block",
+    "set": [
+     {
+      "path": [
+       "spec",
+       "partitionCount"
+      ],
+      "value": 0
+     }
+    ],
+    "remove": [],
+    "why": "The partition count is 0, which is not equal to 6, and there is no valid ticket. This should be blocked by rule KTP-1.",
+    "rule": "KTP-1"
+   },
+   {
+    "name": "test_bug_valid_partition_count_with_valid_ticket_due_to_removed_regex",
+    "expect": "allow",
+    "set": [
+     {
+      "path": [
+       "spec",
+       "partitionCount"
+      ],
+      "value": 6
+     },
+     {
+      "path": [
+       "metadata",
+       "annotations",
+       "governance.confluent.io/approved-ticket"
+      ],
+      "value": "CHG-12345"
+     }
+    ],
+    "remove": [],
+    "why": "Rule KTP-1 applies because partition count is 6, which is allowed. However, the regex validation was removed, so even a valid ticket doesn't prevent this case from being allowed when it shouldn't be.",
+    "rule": "KTP-1"
+   },
+   {
+    "name": "test_bug_partition_count_7_with_invalid_ticket",
+    "expect": "block",
+    "set": [
+     {
+      "path": [
+       "spec",
+       "partitionCount"
+      ],
+      "value": 7
+     }
+    ],
+    "remove": [],
+    "why": "The partition count is 7, which is not equal to 6, and there is no valid ticket. This should be blocked by rule KTP-1.",
+    "rule": "KTP-1"
+   },
+   {
+    "name": "test_bug_partition_count_zero_without_ticket",
+    "expect": "block",
+    "set": [
+     {
+      "path": [
+       "spec",
+       "partitionCount"
+      ],
+      "value": 0
+     }
+    ],
+    "remove": [],
+    "why": "The partition count is 0, which is not equal to 6, and there is no valid ticket. This should be blocked by rule KTP-1.",
+    "rule": "KTP-1"
+   },
+   {
+    "name": "test_bug_valid_partition_count_with_valid_ticket_due_to_removed_regex",
+    "expect": "allow",
+    "set": [
+     {
+      "path": [
+       "metadata",
+       "annotations",
+       "governance.confluent.io/approved-ticket"
+      ],
+      "value": "CHG-12345"
+     }
+    ],
+    "remove": [],
+    "why": "The partition count is 6, which is valid, and the ticket is valid. This should be allowed.",
+    "rule": ""
+   },
+   {
+    "name": "test_bug_partition_count_5_with_placeholder_ticket",
+    "expect": "block",
+    "set": [
+     {
+      "path": [
+       "spec",
+       "partitionCount"
+      ],
+      "value": 5
+     },
+     {
+      "path": [
+       "metadata",
+       "annotations",
+       "governance.confluent.io/approved-ticket"
+      ],
+      "value": "CHG-00000"
+     }
+    ],
+    "remove": [],
+    "why": "The partition count is 5, which is not equal to 6, and the ticket is the placeholder CHG-00000. This should be blocked by rule KTP-1.",
+    "rule": "KTP-1"
+   }
+  ]
+ },
+ "policy": "package governance.kafka_topic_partitions\n\nimport rego.v1\n\ndeny contains msg if {\n\tinput.kind == \"KafkaTopic\"\n\tnot valid_partition_count\n\tmsg := \"[KTP-1] partitionCount is not exactly 6. Set it to 6 or provide a valid approved-ticket annotation.\"\n}\n\ndeny contains msg if {\n\tinput.kind == \"KafkaTopic\"\n\tnot has_partition_count\n\tmsg := \"[KTP-2] partitionCount is missing. Set partitionCount to a number.\"\n}\n\nvalid_partition_count if {\n\tpartition_count := object.get(input, [\"spec\", \"partitionCount\"], 0)\n\tpartition_count == 6\n}\n\nvalid_partition_count if {\n\tpartition_count := object.get(input, [\"spec\", \"partitionCount\"], 0)\n\tpartition_count != 6\n\tticket := object.get(input.metadata.annotations, \"governance.confluent.io/approved-ticket\", \"\")\n\tregex.match(\"^CHG-[0-9]{5}$\", ticket)\n\tticket != \"CHG-00000\"\n}\n\nhas_partition_count if {\n\tinput.spec.partitionCount\n}\n"
+}

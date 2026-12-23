@@ -1,0 +1,36 @@
+id: kafka-topic-durability
+prefix: KTD
+title: Durability settings for Kafka topics
+owner: Kafka platform team
+statement: |
+  Every KafkaTopic must keep at least 3 replicas (spec.replicas).
+  It must also set min.insync.replicas in spec.configs to at least 2, and lower than the
+  number of replicas, so that one broker can be down without losing data or availability.
+  Values in spec.configs are strings. There are no exceptions.
+compliant_example:
+  apiVersion: platform.confluent.io/v1beta1
+  kind: KafkaTopic
+  metadata: {name: orders, namespace: confluent}
+  spec:
+    replicas: 3
+    partitionCount: 6
+    kafkaClusterRef: {name: kafka-golden}
+    configs: {min.insync.replicas: "2"}
+acceptance:
+  - name: two replicas
+    expect: block
+    set: [{path: [spec, replicas], value: 2}]
+  - name: one in sync replica
+    expect: block
+    set: [{path: [spec, configs, min.insync.replicas], value: "1"}]
+  - name: all replicas must be in sync
+    expect: block
+    set: [{path: [spec, configs, min.insync.replicas], value: "3"}]
+  - name: configs missing
+    expect: block
+    remove: [[spec, configs]]
+  - name: five replicas with three in sync
+    expect: allow
+    set:
+      - {path: [spec, replicas], value: 5}
+      - {path: [spec, configs, min.insync.replicas], value: "3"}

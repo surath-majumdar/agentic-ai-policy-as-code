@@ -1,0 +1,31 @@
+apiVersion: platform.confluent.io/v1beta1
+kind: KafkaTopic
+metadata:
+  name: orders
+  namespace: confluent
+spec:
+  replicas: 3
+  partitionCount: 6
+  kafkaClusterRef: {name: kafka-golden}
+  configs: {min.insync.replicas: "2"}
+---
+# Another partition count is fine with an approved change request.
+apiVersion: platform.confluent.io/v1beta1
+kind: KafkaTopic
+metadata:
+  name: high-throughput
+  namespace: confluent
+  annotations:
+    governance.confluent.io/approved-ticket: CHG-00015
+spec:
+  replicas: 3
+  partitionCount: 24
+  kafkaClusterRef: {name: kafka-golden}
+  configs: {min.insync.replicas: "2"}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payments-api
+  labels: {app: payments-api, cost-center: CC-1042}
+spec: {}

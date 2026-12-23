@@ -1,0 +1,31 @@
+{
+  "mandate": "kafka-topic-durability",
+  "run": "kafka-topic-durability-20261223T144900168605",
+  "approved_by": "Surath Majumdar",
+  "change_request": "CHG-00017",
+  "promoted_at": "2026-12-23T14:55:11+00:00",
+  "models": {
+    "architect": "ollama:qwen3-coder:30b",
+    "developer": "ollama:qwen3-coder:30b",
+    "qa": "ollama:qwen3-coder:30b"
+  },
+  "data_boundary": {
+    "endpoint": "http://127.0.0.1:11434",
+    "ollama_version": "0.34.4",
+    "ollama_cloud_disabled": true,
+    "models": {
+      "qwen3-coder:30b": {
+        "digest": "06c1097efce0431c2045fe7b2e5108366e43bee1b4603a7aded8f21689e90bca",
+        "size_gb": 18.6
+      }
+    },
+    "blocked_connections": []
+  },
+  "sha256": {
+    "mandate.yaml": "60b7b9f6c741dc13f2571e6c39e9e53e5d4ac13ed0333953439e8ebd8c336e5c",
+    "spec.json": "a8bac0db1e8dc11e53ae4248acd09c755327132cab654057e827a05fa3611f45",
+    "suite.json": "f72851cb8c3c183596746bd8c212b57f2476e3b439c5ed8e19da2727fb56ff64",
+    "policy.rego": "16f33c3ed6de35c36772d8897f271aaa63e96c45a1be6f6ba3808858711b0585",
+    "policy_test.rego": "46b80bfd298e1018b7e9182783fa090b13e120145b36a96bfddd6b4760e47551"
+  }
+}
