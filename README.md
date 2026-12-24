@@ -6,6 +6,7 @@ leaving your machine**.
 - **The agents propose.** An Architect, a Developer and a QA agent work together on each policy.
 - **OPA decides.** No AI model decides whether a policy passes its tests.
 - **A person approves.** Nothing is enforced without a named reviewer and a change request.
+- **[Portfolio and demo video](https://surath-majumdar.github.io/projects/agentic-ai-policy-as-code/)**
 
 ## Why it runs locally
 
